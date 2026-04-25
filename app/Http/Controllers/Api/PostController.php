@@ -19,7 +19,19 @@ class PostController extends Controller
     {
         $posts = Post::with('author')->paginate();
 
-        return PostResource::collection($posts);
+        return $posts->toResourceCollection();
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(int $id)
+    {
+        $post = Post::with('author')->findOrFail($id);
+
+        return $post
+            ->toResource()
+            ->response();
     }
 
     /**
@@ -52,15 +64,6 @@ class PostController extends Controller
             ->response();
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(int $id)
-    {
-        $post = Post::with('author')->findOrFail($id);
-
-        return new PostResource($post);
-    }
 
     /**
      * Update the specified resource in storage.
@@ -108,7 +111,11 @@ class PostController extends Controller
         }
         $post->delete();
 
-        return (['message' => 'Post deleted successfully', 'status' => 200]);
+         return response()->json([
+            'code' => 200,
+            'status' => 'success',
+            'message' => 'Post deleted successfully',
+        ]);
     }
 
     /**

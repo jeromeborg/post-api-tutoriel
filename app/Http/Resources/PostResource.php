@@ -16,6 +16,7 @@ public function toArray(Request $request): array
 {
     return [
         'id' => $this->id,
+        'title' => $this->title,
         'body' => $this->body,
         'picture' => $this->picture ? config('app.url') . '/storage/'. $this->picture : null,
         'author' => new AuthorResource($this->author),

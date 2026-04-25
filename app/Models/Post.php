@@ -13,7 +13,7 @@ class Post extends Model
     /** @use HasFactory<\Database\Factories\PostFactory> */
     use HasFactory;
 
-public function author(): BelongsTo 
+public function author(): BelongsTo
 {
     return $this->belongsTo(Author::class);
 }

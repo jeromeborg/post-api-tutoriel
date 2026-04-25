@@ -22,8 +22,8 @@ class PostUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title' => ['required', 'string'],
-            'body' => ['nullable', 'string'],
+            'title' => ['required', 'string', 'max:255'],
+            'body' => ['required', 'string'],
             'picture' => ['nullable', 'image','max:2048'],
             'author_id' => ['integer', 'exists:authors,id'],
         ];
