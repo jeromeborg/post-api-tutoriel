@@ -1,0 +1,11 @@
+{
+    "mcpServers": {
+        "laravel-boost": {
+            "command": "/Users/utilisateur/Library/Application Support/Herd/bin/php84",
+            "args": [
+                "/Volumes/DATA/00-code/000-perso/postApiTutoriel/artisan",
+                "boost:mcp"
+            ]
+        }
+    }
+}
