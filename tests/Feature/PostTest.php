@@ -45,7 +45,12 @@ class PostTest extends TestCase
         // ASSERT
         $response->assertStatus(200);
         $response->assertJsonStructure([
-            'data', 'links', 'meta'
+            'data' => [
+                '*' => ['id', 'title', 'body', 'picture',
+                'author' => ['id', 'name', 'biography']
+                , 'created_at']
+            ],
+            'links', 'meta'
         ]);
         $response->assertJsonPath('meta.current_page', 1);
         $response->assertJsonPath('meta.from', 1);
@@ -88,7 +93,7 @@ class PostTest extends TestCase
         ]);
         $response->assertJsonFragment( [
             'data' => [
-                'id' => $post->id, 
+                'id' => $post->id,
                 'title' => $post->title,
                 'body' => $post->body,
                 'picture' => $post->picture,
@@ -114,7 +119,7 @@ class PostTest extends TestCase
         $response->assertStatus(404);
     }
 
-    public function test_guest_could_create_a_new_post(): void 
+    public function test_guest_could_create_a_new_post(): void
     {
         // ARRANGE
         $author = Author::factory()->create();
@@ -132,7 +137,7 @@ class PostTest extends TestCase
         $post = Post::first();
         $response->assertJsonFragment( [
             'data' => [
-                'id' => $post->id, 
+                'id' => $post->id,
                 'title' => 'new post',
                 'body' => 'body',
                 'picture' => null,
@@ -149,7 +154,7 @@ class PostTest extends TestCase
         $this->assertDatabaseHas('posts', ['title' => 'new post']);
     }
 
-    public function test_guest_could_create_a_new_post_with_a_picture(): void 
+    public function test_guest_could_create_a_new_post_with_a_picture(): void
     {
         Storage::fake();
         $picture = UploadedFile::fake()->image('avatar.jpg');
@@ -169,7 +174,7 @@ class PostTest extends TestCase
         $post = Post::first();
         $response->assertJsonFragment( [
             'data' => [
-                'id' => $post->id, 
+                'id' => $post->id,
                 'title' => 'new post',
                 'body' => 'body',
                 'picture' => config('app.url') . '/storage/' . $post->id . '.jpg',
@@ -187,7 +192,7 @@ class PostTest extends TestCase
         Storage::disk()->assertExists($post->picture);
     }
 
-    public function test_guest_could_not_create_a_new_post_without_validation(): void 
+    public function test_guest_could_not_create_a_new_post_without_validation(): void
     {
         // ARRANGE
         $author = Author::factory()->create();
@@ -210,7 +215,7 @@ class PostTest extends TestCase
         $this->assertDatabaseCount('posts', 0);
     }
 
-   public function test_guest_could_update_a_post(): void 
+   public function test_guest_could_update_a_post(): void
     {
         // ARRANGE
         $author = Author::factory()->create();
@@ -229,7 +234,7 @@ class PostTest extends TestCase
         $post->refresh();
         $response->assertJsonFragment( [
             'data' => [
-                'id' => $post->id, 
+                'id' => $post->id,
                 'title' => $post->title,
                 'body' => $post->body,
                 'picture' => $post->picture,
@@ -246,7 +251,7 @@ class PostTest extends TestCase
         $this->assertDatabaseHas('posts', ['title' => 'update post']);
     }
 
-    public function test_guest_could_update_a_post_with_a_picture(): void 
+    public function test_guest_could_update_a_post_with_a_picture(): void
     {
         Storage::fake();
         $picture = UploadedFile::fake()->image('avatar.jpg');
@@ -267,7 +272,7 @@ class PostTest extends TestCase
         $post->refresh();
         $response->assertJsonFragment( [
             'data' => [
-                'id' => $post->id, 
+                'id' => $post->id,
                 'title' => $post->title,
                 'body' => $post->body,
                 'picture' => config('app.url') . '/storage/' . $post->id . '.jpg',
@@ -285,7 +290,7 @@ class PostTest extends TestCase
         Storage::disk()->assertExists($post->picture);
     }
 
-    public function test_guest_could_not_update_a_post_without_validation(): void 
+    public function test_guest_could_not_update_a_post_without_validation(): void
     {
         Storage::fake();
         $picture = UploadedFile::fake()->image('avatar.jpg')->size(3500);
@@ -312,7 +317,7 @@ class PostTest extends TestCase
         $this->assertDatabaseCount('posts', 1);
     }
 
-    public function test_guest_could_not_update_a_non_existing_post(): void 
+    public function test_guest_could_not_update_a_non_existing_post(): void
     {
         // ARRANGE
         $author = Author::factory()->create();
@@ -339,11 +344,7 @@ class PostTest extends TestCase
         $response = $this->deleteJson('/api/posts/' . $post->id);
 
         // ASSERT
-        $response->assertJsonFragment([
-            'code' => 200,
-            'status' => 'success',
-            'message' => 'Post deleted successfully',
-        ]);
+        $response->assertStatus(204); // no Content
         $this->assertDatabaseCount('posts', 0);
     }
 
@@ -361,18 +362,14 @@ class PostTest extends TestCase
             'picture' => $picture,
             'author_id' => $author->id
         ]);
-        
+
         $post = Post::first();
 
         // ACT
         $response = $this->deleteJson('/api/posts/' . $post->id);
 
         // ASSERT
-        $response->assertJsonFragment([
-            'code' => 200,
-            'status' => 'success',
-            'message' => 'Post deleted successfully',
-        ]);
+        $response->assertStatus(204); // no Content
         $this->assertDatabaseCount('posts', 0);
         Storage::disk()->assertMissing($post->picture);
     }

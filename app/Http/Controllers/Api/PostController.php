@@ -8,6 +8,7 @@ use App\Http\Requests\PostUpdateRequest;
 use App\Http\Resources\PostResource;
 use App\Models\Author;
 use App\Models\Post;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 
 class PostController extends Controller
@@ -103,7 +104,7 @@ class PostController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(int $id)
+    public function destroy(int $id): Response
     {
         $post = Post::findOrFail($id);
         if ($post->picture && Storage::exists($post->picture)) {
@@ -111,11 +112,7 @@ class PostController extends Controller
         }
         $post->delete();
 
-         return response()->json([
-            'code' => 200,
-            'status' => 'success',
-            'message' => 'Post deleted successfully',
-        ]);
+        return response()->noContent();
     }
 
     /**
